@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>番茄小说爬虫系统 - 首页</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 2rem;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 1rem;
+        }
+        .nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 3rem;
+        }
+        .nav a {
+            text-decoration: none;
+            color: white;
+            background: #007bff;
+            padding: 1rem 2rem;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            transition: background 0.3s;
+        }
+        .nav a:hover {
+            background: #0056b3;
+        }
+        .user-info {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: #e9f5ff;
+            border-radius: 6px;
+        }
+        .user-info span {
+            color: #007bff;
+            font-weight: bold;
+        }
+        .logout-btn {
+            padding: 0.5rem 1rem;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+        .logout-btn:hover {
+            background: #c82333;
+        }
+        .feature-card {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        .card {
+            padding: 1.5rem;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            text-align: center;
+            transition: box-shadow 0.3s;
+        }
+        .card:hover {
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .card h3 {
+            color: #333;
+            margin-bottom: 1rem;
+        }
+        .card p {
+            color: #666;
+            line-height: 1.6;
+        }
+        /* 响应式适配 */
+        @media (max-width: 768px) {
+            .nav {
+                flex-direction: column;
+                align-items: center;
+            }
+            .nav a {
+                width: 100%;
+                text-align: center;
+            }
+            .container {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>番茄小说爬虫分析系统</h1>
+
+        <!-- 用户信息展示 -->
+        <div class="user-info" id="userInfo">
+            <p>您尚未登录，请先<a href="/login">登录</a>或<a href="/register">注册</a></p>
+        </div>
+
+        <!-- 导航栏 -->
+        <div class="nav" id="navBar" style="display: none;">
+            <a href="/">首页</a>
+            <a href="/crawl">数据爬取</a>
+            <a href="/visualization">数据可视化</a>
+            <a href="/recommend">小说推荐</a>
+        </div>
+
+        <!-- 功能介绍 -->
+        <div class="feature-card">
+            <div class="card">
+                <h3>数据爬取</h3>
+                <p>支持按分类爬取番茄小说网的小说数据，包括标题、作者、字数、阅读量、评分等核心信息，支持多页爬取。</p>
+            </div>
+            <div class="card">
+                <h3>数据清洗与导出</h3>
+                <p>自动清洗异常数据（缺失值、异常值），支持导出为CSV/Excel格式，方便离线分析。</p>
+            </div>
+            <div class="card">
+                <h3>数据可视化</h3>
+                <p>生成分类分布、评分与阅读量关系、各分类平均字数等图表，直观展示小说数据特征。</p>
+            </div>
+            <div class="card">
+                <h3>智能推荐</h3>
+                <p>基于内容的协同过滤算法，根据小说特征为您推荐相似的优质小说。</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 检查用户登录状态
+        const user = JSON.parse(localStorage.getItem('user'));
+        const userInfoEl = document.getElementById('userInfo');
+        const navBarEl = document.getElementById('navBar');
+
+        if (user) {
+            // 已登录：显示用户信息和导航栏
+            userInfoEl.innerHTML = `
+                <p>欢迎回来，<span>${user.username}</span>！</p>
+                <button class="logout-btn" onclick="logout()">退出登录</button>
+            `;
+            navBarEl.style.display = 'flex';
+        } else {
+            // 未登录：3秒后自动跳转到登录页（可选）
+            setTimeout(() => {
+                window.location.href = '/login';
+            }, 3000);
+        }
+
+        // 退出登录函数
+        function logout() {
+            localStorage.removeItem('user');
+            window.location.href = '/login';
+        }
+    </script>
+</body>
+</html>

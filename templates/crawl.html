@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>番茄小说爬虫 - 数据爬取</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 2rem;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h2 {
+            margin-bottom: 1.5rem;
+            color: #333;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 0.5rem;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #666;
+        }
+        .form-group select, .form-group input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        .btn {
+            padding: 0.8rem 1.5rem;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-right: 1rem;
+        }
+        .btn:hover {
+            background: #0056b3;
+        }
+        .status {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 4px;
+            display: none;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+        .nav {
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 1rem;
+        }
+        .nav a {
+            text-decoration: none;
+            color: #007bff;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            border: 1px solid #007bff;
+            transition: all 0.3s;
+        }
+        .nav a:hover {
+            background: #007bff;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav">
+            <a href="/">首页</a>
+            <a href="/crawl">数据爬取</a>
+            <a href="/visualization">数据可视化</a>
+            <a href="/recommend">小说推荐</a>
+        </div>
+        <h2>小说数据爬取配置</h2>
+        <div class="status" id="status"></div>
+        <form id="crawlForm">
+            <div class="form-group">
+                <label for="category">小说分类</label>
+                <select id="category" name="category" required>
+                    <option value="xuanhuan">玄幻</option>
+                    <option value="wuxia">武侠</option>
+                    <option value="xianxia">仙侠</option>
+                    <option value="urban">都市</option>
+                    <option value="love">言情</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="pages">爬取页数</label>
+                <input type="number" id="pages" name="pages" min="1" max="20" value="5" required>
+            </div>
+            <button type="submit" class="btn">开始爬取</button>
+            <button type="button" class="btn" style="background: #28a745;" onclick="location.href='/api/export'">导出数据</button>
+        </form>
+    </div>
+
+    <script>
+        // 检查登录状态
+        const user = JSON.parse(localStorage.getItem('user'));
+        if (!user) {
+            window.location.href = '/login';
+        }
+
+        document.getElementById('crawlForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const category = document.getElementById('category').value;
+            const pages = document.getElementById('pages').value;
+            const statusEl = document.getElementById('status');
+
+            try {
+                statusEl.className = 'status';
+                statusEl.textContent = '正在爬取数据，请稍候...';
+                statusEl.style.display = 'block';
+
+                const response = await fetch('/api/crawl', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        user_id: user.user_id,
+                        category,
+                        pages
+                    })
+                });
+                const result = await response.json();
+
+                if (result.code === 200) {
+                    statusEl.className = 'status success';
+                    statusEl.textContent = result.msg;
+                } else {
+                    statusEl.className = 'status error';
+                    statusEl.textContent = result.msg;
+                }
+            } catch (error) {
+                statusEl.className = 'status error';
+                statusEl.textContent = '爬取失败，请重试';
+            }
+        });
+    </script>
+</body>
+</html>
